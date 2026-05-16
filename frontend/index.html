@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitap Kurdu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="light-mode" id="bodyTheme">
+    
+    <!-- AUTH SCREEN (Login / Register) -->
+    <div id="authScreen" class="auth-wrapper active">
+        <div class="auth-container">
+            <div class="auth-header">
+                <i class="fa-solid fa-book-open-reader auth-logo"></i>
+                <h2>KitapKurdu</h2>
+                <p>Kişisel kütüphanenize erişin</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Giriş Yap</button>
+                <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Kayıt Ol</button>
+            </div>
+
+            <form id="authForm">
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label>Kullanıcı Adı</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="authUsername" required placeholder="Kullanıcı adınızı girin">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label>Şifre</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="authPassword" required placeholder="Şifrenizi girin">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary w-100" id="authSubmitBtn" style="width:100%; justify-content:center; padding:1.2rem;">
+                    <i class="fa-solid fa-right-to-bracket"></i> <span id="authBtnText">Giriş Yap</span>
+                </button>
+            </form>
+            <p id="authError" class="auth-error" style="color:var(--danger); margin-top:1rem; text-align:center; font-weight:600; display:none;"></p>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN -->
+    <div id="appScreen" class="app-container" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-book-open-reader"></i>
+                <h2>KitapKurdu</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Genel Bakış</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="library">
+                    <i class="fa-solid fa-swatchbook"></i>
+                    <span>Kütüphanem</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="add">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    <span>Yeni Kitap Ekle</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Ayarlar</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <img id="userAvatar" src="" alt="User">
+                    <div>
+                        <h4 id="displayUsername">Kullanıcı</h4>
+                        <p>Koleksiyoner</p>
+                    </div>
+                </div>
+                <button class="icon-btn" style="background:var(--danger); color:white; border:none; width:40px; height:40px;" onclick="logout()" title="Çıkış Yap">
+                    <i class="fa-solid fa-power-off"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="topbar">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Kütüphanede ara...">
+                </div>
+                <div class="topbar-actions">
+                    <div class="date-display" id="dateDisplay" style="display:flex; align-items:center; font-weight:600; color:var(--secondary); margin-right:1rem;"></div>
+                </div>
+            </header>
+
+            <!-- Dynamic Tabs -->
+            <div class="tab-contents">
+                
+                <!-- 1. DASHBOARD TAB -->
+                <section id="dashboard" class="tab-pane active">
+                    <div class="page-header">
+                        <h1>Genel Bakış İstatistikleri</h1>
+                        <p>Kişisel okuma verileriniz ve ilerlemeniz.</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+                                <i class="fa-solid fa-books"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Toplam Eser</h3>
+                                <p id="statTotal">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Okunanlar</h3>
+                                <p id="statRead">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Sıradakiler</h3>
+                                <p id="statToRead">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: rgba(236, 72, 153, 0.1); color: #ec4899;">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Ortalama Puan</h3>
+                                <p id="statAvgRating">0.0</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. LIBRARY TAB -->
+                <section id="library" class="tab-pane">
+                    <div class="page-header">
+                        <h1>Kütüphanem</h1>
+                        <div class="filter-group">
+                            <button class="filter-btn active" data-filter="all">Tümü</button>
+                            <button class="filter-btn" data-filter="read">Okuduklarım</button>
+                            <button class="filter-btn" data-filter="toread">Sıradakiler</button>
+                        </div>
+                    </div>
+                    
+                    <div class="books-grid" id="libraryGrid"></div>
+                </section>
+
+                <!-- 3. ADD BOOK TAB -->
+                <section id="add" class="tab-pane">
+                    <div class="page-header">
+                        <h1>Koleksiyona Ekle</h1>
+                        <p>Yeni edindiğiniz veya okuduğunuz bir eseri kaydedin.</p>
+                    </div>
+
+                    <div class="form-container">
+                        <form id="bookForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Kitap Adı</label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-book"></i>
+                                        <input type="text" id="title" required placeholder="Örn: Suç ve Ceza">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Yazar</label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-pen-fancy"></i>
+                                        <input type="text" id="author" required placeholder="Örn: Dostoyevski">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Durum</label>
+                                    <div class="custom-select">
+                                        <select id="status" required>
+                                            <option value="Okunacak">⏳ Okunacaklar Listesine Al</option>
+                                            <option value="Okundu">✅ Okudum ve Bitirdim</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Değerlendirme Puanı</label>
+                                    <div class="rating-input">
+                                        <input type="range" id="rating" min="1" max="5" value="5" oninput="document.getElementById('ratingVal').innerText=this.value">
+                                        <span id="ratingVal" class="rating-badge">5</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Yeni Yorum Özelliği -->
+                            <div class="form-row">
+                                <div class="form-group" style="flex:1;">
+                                    <label>Kişisel Yorumunuz / İncelemeniz</label>
+                                    <textarea id="comment" rows="3" style="width:100%; padding:1rem; border:2px solid var(--border); border-radius:var(--radius-md); background:var(--bg-main); color:var(--text-dark); outline:none; font-family:inherit; resize:vertical; font-size:1rem;" placeholder="Bu kitap hakkındaki düşüncelerinizi veya alıntıları buraya yazabilirsiniz..."></textarea>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i> Veritabanına Kaydet
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 4. SETTINGS TAB -->
+                <section id="settings" class="tab-pane">
+                    <div class="page-header">
+                        <h1>Ayarlar</h1>
+                        <p>Hesap ve uygulama tercihleri.</p>
+                    </div>
+                    
+                    <div class="form-container" style="max-width: 600px;">
+                        <h3 style="margin-bottom: 1.5rem; color:var(--primary);"><i class="fa-solid fa-user-shield"></i> Hesap Bilgileri</h3>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label>Kullanıcı Adı</label>
+                            <input type="text" id="settingUsername" disabled style="width:100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-gray); font-weight:bold;">
+                        </div>
+                        <div class="form-group">
+                            <label>Tema Seçimi (Koyu Mod)</label>
+                            <div class="custom-select">
+                                <select id="themeSelector" onchange="changeTheme(this.value)">
+                                    <option value="light">☀️ Açık Tema</option>
+                                    <option value="dark">🌙 Karanlık Tema</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions" style="margin-top: 2rem;">
+                            <button class="btn-primary" style="background: var(--danger); width:100%; justify-content:center;" onclick="logout()">
+                                <i class="fa-solid fa-power-off"></i> Hesaptan Çıkış Yap
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+    
+    <div id="toast" class="toast">İşlem başarılı!</div>
+
+    <script src="app.js"></script>
+</body>
+</html>

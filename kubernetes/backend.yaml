@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: muzafferturkoglu/kitapkurdu-backend:latest # Docker Hub username updated
+          imagePullPolicy: Always
+          env:
+            - name: DB_USER
+              value: postgres
+            - name: DB_HOST
+              value: postgres
+            - name: DB_NAME
+              value: kitapkurdu
+            - name: DB_PASSWORD
+              value: password
+            - name: DB_PORT
+              value: "5432"
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 3000
+      targetPort: 3000
